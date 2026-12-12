@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comparte tus Fotos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #fdfbfb 0%, #f3ece7 100%);
+    }
+    .font-serif-title {
+      font-family: 'Playfair Display', serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 text-stone-800">
+
+  <main class="w-full max-w-md bg-white/90 backdrop-blur-md rounded-3xl shadow-xl border border-stone-100 p-6 sm:p-8">
+
+    <!-- Encabezado -->
+    <div class="text-center mb-6">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-amber-50 text-amber-700 mb-3 shadow-inner">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </div>
+      <h1 class="font-serif-title text-2xl sm:text-3xl font-semibold text-stone-800">Mis XV Años "Paola Abril"</h1>
+      <p class="text-sm text-stone-500 mt-1">Sube tus fotos y videos favoritos para compartir los recuerdos conmigo.</p>
+    </div>
+
+    <!-- Formulario -->
+    <div class="space-y-4">
+
+      <!-- Nombre del invitado -->
+      <div>
+        <label for="guestName" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1">Tu Nombre (Opcional)</label>
+        <input type="text" id="guestName" placeholder="Ej. Familia Pérez"
+          class="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-stone-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600 transition text-sm">
+      </div>
+
+      <!-- Zona de carga -->
+      <div>
+        <label for="fileInput" id="dropZone"
+          class="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-stone-300 rounded-2xl cursor-pointer bg-stone-50/70 hover:bg-amber-50/40 hover:border-amber-500 transition group">
+          <div class="flex flex-col items-center justify-center pt-5 pb-6 text-center px-4">
+            <svg class="w-9 h-9 mb-2 text-stone-400 group-hover:text-amber-600 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+            </svg>
+            <p class="text-sm font-medium text-stone-700">Toca aquí para elegir fotos o videos</p>
+            <p class="text-xs text-stone-400 mt-1">Puedes seleccionar varios archivos a la vez</p>
+          </div>
+          <input id="fileInput" type="file" multiple accept="image/*,video/*" class="hidden" />
+        </label>
+      </div>
+
+      <!-- Vista previa de miniaturas -->
+      <div id="previewContainer" class="hidden">
+        <div class="flex justify-between items-center mb-2">
+          <span id="fileCount" class="text-xs font-semibold text-stone-600">0 archivos seleccionados</span>
+          <button type="button" id="clearBtn" class="text-xs text-red-500 hover:underline">Limpiar todo</button>
+        </div>
+        <div id="previewGrid" class="grid grid-cols-4 gap-2 max-h-40 overflow-y-auto p-1"></div>
+      </div>
+
+      <!-- Barra de progreso -->
+      <div id="progressWrapper" class="hidden space-y-1.5">
+        <div class="flex justify-between text-xs font-medium text-stone-600">
+          <span id="statusText">Subiendo recuerdos...</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="w-full bg-stone-200 rounded-full h-2 overflow-hidden">
+          <div id="progressBar" class="bg-amber-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Mensaje de éxito / error -->
+      <div id="feedbackMsg" class="hidden p-3.5 rounded-xl text-sm text-center font-medium"></div>
+
+      <!-- Botón de envío -->
+      <button id="uploadBtn" disabled
+        class="w-full py-3.5 px-6 rounded-xl bg-stone-800 text-white font-medium text-sm shadow-md hover:bg-stone-900 disabled:bg-stone-300 disabled:cursor-not-allowed transition flex items-center justify-center gap-2">
+        <span>Subir Archivos</span>
+      </button>
+
+    </div>
+  </main>
+
+  <script>
+    // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
+    const SCRIPT_URL = 'PEGA_AQUI_TU_URL_DE_APPS_SCRIPT';
+
+    const fileInput = document.getElementById('fileInput');
+    const previewContainer = document.getElementById('previewContainer');
+    const previewGrid = document.getElementById('previewGrid');
+    const fileCount = document.getElementById('fileCount');
+    const clearBtn = document.getElementById('clearBtn');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const guestNameInput = document.getElementById('guestName');
+    const progressWrapper = document.getElementById('progressWrapper');
+    const progressBar = document.getElementById('progressBar');
+    const progressPercent = document.getElementById('progressPercent');
+    const statusText = document.getElementById('statusText');
+    const feedbackMsg = document.getElementById('feedbackMsg');
+
+    let selectedFiles = [];
+
+    fileInput.addEventListener('change', (e) => {
+      const newFiles = Array.from(e.target.files);
+      selectedFiles = [...selectedFiles, ...newFiles];
+      renderPreviews();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      selectedFiles = [];
+      fileInput.value = '';
+      renderPreviews();
+    });
+
+    function renderPreviews() {
+      previewGrid.innerHTML = '';
+      feedbackMsg.classList.add('hidden');
+
+      if (selectedFiles.length === 0) {
+        previewContainer.classList.add('hidden');
+        uploadBtn.disabled = true;
+        return;
+      }
+
+      previewContainer.classList.remove('hidden');
+      uploadBtn.disabled = false;
+      fileCount.textContent = `${selectedFiles.length} archivo(s) listo(s)`;
+
+      selectedFiles.forEach((file) => {
+        const div = document.createElement('div');
+        div.className = 'relative aspect-square rounded-lg overflow-hidden bg-stone-100 border border-stone-200 flex items-center justify-center';
+
+        if (file.type.startsWith('image/')) {
+          const img = document.createElement('img');
+          img.src = URL.createObjectURL(file);
+          img.className = 'w-full h-full object-cover';
+          div.appendChild(img);
+        } else {
+          div.innerHTML = `<span class="text-[10px] font-semibold text-stone-500 px-1 text-center">🎥 VIDEO</span>`;
+        }
+        previewGrid.appendChild(div);
+      });
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => {
+          const base64String = reader.result.split(',')[1];
+          resolve({
+            name: file.name,
+            mimeType: file.type,
+            base64: base64String
+          });
+        };
+        reader.onerror = (error) => reject(error);
+      });
+    }
+
+    uploadBtn.addEventListener('click', async () => {
+      if (selectedFiles.length === 0) return;
+
+      if (!SCRIPT_URL || SCRIPT_URL === 'PEGA_AQUI_TU_URL_DE_APPS_SCRIPT') {
+        feedbackMsg.textContent = 'Error: Falta configurar SCRIPT_URL en index.html.';
+        feedbackMsg.className = 'p-3.5 rounded-xl text-sm text-center font-medium bg-red-50 text-red-700 border border-red-200';
+        feedbackMsg.classList.remove('hidden');
+        return;
+      }
+
+      uploadBtn.disabled = true;
+      clearBtn.classList.add('hidden');
+      progressWrapper.classList.remove('hidden');
+      progressBar.style.width = '0%';
+      progressPercent.textContent = '0%';
+      feedbackMsg.classList.add('hidden');
+
+      const guestName = guestNameInput.value;
+      let uploadedCount = 0;
+
+      try {
+        for (let i = 0; i < selectedFiles.length; i++) {
+          statusText.textContent = `Subiendo ${i + 1} de ${selectedFiles.length}...`;
+          const filePayload = await fileToBase64(selectedFiles[i]);
+
+          const response = await fetch(SCRIPT_URL, {
+            method: 'POST',
+            body: JSON.stringify({
+              guestName: guestName,
+              files: [filePayload]
+            })
+          });
+
+          if (!response.ok) {
+            throw new Error(`Error HTTP ${response.status}`);
+          }
+
+          const result = await response.json();
+          if (result.status !== 'success') {
+            throw new Error(result.message || 'Error al guardar en Drive');
+          }
+
+          uploadedCount++;
+          const percent = Math.round((uploadedCount / selectedFiles.length) * 100);
+          progressBar.style.width = `${percent}%`;
+          progressPercent.textContent = `${percent}%`;
+        }
+
+        statusText.textContent = '¡Completado!';
+        feedbackMsg.textContent = `¡Gracias! Se subieron ${uploadedCount} archivo(s) correctamente.`;
+        feedbackMsg.className = 'p-3.5 rounded-xl text-sm text-center font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+        feedbackMsg.classList.remove('hidden');
+
+        selectedFiles = [];
+        fileInput.value = '';
+        setTimeout(() => {
+          renderPreviews();
+          progressWrapper.classList.add('hidden');
+          progressBar.style.width = '0%';
+          clearBtn.classList.remove('hidden');
+        }, 2500);
+
+      } catch (err) {
+        console.error(err);
+        feedbackMsg.textContent = `Error: ${err.message || 'No se pudieron subir los archivos.'}`;
+        feedbackMsg.className = 'p-3.5 rounded-xl text-sm text-center font-medium bg-red-50 text-red-700 border border-red-200';
+        feedbackMsg.classList.remove('hidden');
+        uploadBtn.disabled = false;
+        clearBtn.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
